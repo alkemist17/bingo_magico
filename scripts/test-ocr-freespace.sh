@@ -1,0 +1,127 @@
+#!/bin/bash
+
+# Script para probar la funcionalidad de espacio libre en OCR
+
+echo "🔧 Probando funcionalidad de espacio libre en OCR..."
+
+# Verificar si Docker está ejecutándose
+if ! docker info > /dev/null 2>&1; then
+    echo "❌ Docker no está ejecutando. Inicia Docker primero."
+    exit 1
+fi
+
+# Detener contenedores existentes
+echo "🛑 Deteniendo contenedores existentes..."
+cd docker && docker-compose down 2>/dev/null
+
+# Construir y ejecutar en modo desarrollo
+echo "🔨 Construyendo y ejecutando aplicación..."
+docker-compose --profile hot up --build -d
+
+# Esperar a que la aplicación esté lista
+echo "⏳ Esperando a que la aplicación esté lista..."
+sleep 15
+
+# Verificar si la aplicación está funcionando
+echo "🔍 Verificando aplicación..."
+if curl -s http://localhost:3000 > /dev/null 2>&1; then
+    echo "✅ ¡Aplicación funcionando correctamente!"
+    echo "🌐 Accede a: http://localhost:3000"
+    echo ""
+    echo "🔧 VERIFICACIÓN DE ESPACIO LIBRE EN OCR:"
+    echo ""
+    echo "1. 📋 ABRIR CONSOLA DEL NAVEGADOR:"
+    echo "   - Presiona F12 o Ctrl+Shift+I"
+    echo "   - Ve a la pestaña 'Console'"
+    echo "   - Mantén la consola abierta durante las pruebas"
+    echo ""
+    echo "2. 🎯 NAVEGAR A OCR:"
+    echo "   - Ve a '📋 Gestión de Cartones'"
+    echo "   - Busca la sección '📸 Crear Cartón con OCR'"
+    echo ""
+    echo "3. 🧪 PRUEBAS ESPECÍFICAS:"
+    echo ""
+    echo "   A) PRUEBA SIN ESPACIO LIBRE:"
+    echo "      - Sube una imagen de cartón"
+    echo "      - Procesa la imagen"
+    echo "      - Verifica que NO hay checkbox de espacio libre marcado"
+    echo "      - Verifica que la celda central (2,2) está vacía o editable"
+    echo ""
+    echo "   B) PRUEBA CON ESPACIO LIBRE:"
+    echo "      - Sube una imagen de cartón"
+    echo "      - Procesa la imagen"
+    echo "      - Marca el checkbox 'Incluir espacio libre en el centro'"
+    echo "      - Verifica que la celda central se marca como 'FREE'"
+    echo "      - Verifica que la celda central está deshabilitada"
+    echo "      - Verifica que tiene estilo visual (fondo púrpura)"
+    echo ""
+    echo "   C) LOGS ESPERADOS (CON ESPACIO LIBRE):"
+    echo "      🔧 Iniciando procesamiento OCR..."
+    echo "      📸 Reconociendo texto en imagen..."
+    echo "      📝 Texto reconocido: [texto]"
+    echo "      🔍 Parseando texto: [texto]"
+    echo "      🔧 Separando números concatenados..."
+    echo "      📊 Números procesados: [lista]"
+    echo "      🎯 Celda central marcada como FREE: (2, 2)"
+    echo "      📝 Número [X] en posición (0, 0)"
+    echo "      📝 Número [Y] en posición (0, 1)"
+    echo "      ... (continúa para todas las celdas)"
+    echo "      📋 Matriz resultante: [matriz con FREE en centro]"
+    echo "      ✅ OCR completado exitosamente"
+    echo "      ✅ Espacio libre marcado en OCR"
+    echo "      ✅ Espacio libre configurado en el cartón creado"
+    echo ""
+    echo "4. 🚨 FUNCIONALIDADES IMPLEMENTADAS:"
+    echo ""
+    echo "   ✅ NUEVAS CARACTERÍSTICAS:"
+    echo "   - Checkbox para marcar espacio libre"
+    echo "   - Celda central marcada como 'FREE'"
+    echo "   - Celda central deshabilitada cuando es espacio libre"
+    echo "   - Estilo visual para celda de espacio libre"
+    echo "   - Distribución mejorada de números"
+    echo "   - Configuración automática en el cartón creado"
+    echo ""
+    echo "5. ✅ MEJORAS EN PARSEO:"
+    echo ""
+    echo "   A) DISTRIBUCIÓN INTELIGENTE:"
+    echo "      - Salta la celda central si hay espacio libre"
+    echo "      - Distribuye números en las otras 24 casillas"
+    echo "      - Logs detallados de cada posición"
+    echo ""
+    echo "   B) VALIDACIÓN MEJORADA:"
+    echo "      - Permite 'FREE' en celda central"
+    echo "      - Valida números en rangos correctos"
+    echo "      - Manejo de casos edge"
+    echo ""
+    echo "6. 🎯 EJEMPLOS DE USO:"
+    echo ""
+    echo "   📊 CASO 1 - SIN ESPACIO LIBRE:"
+    echo "   • 25 números detectados"
+    echo "   • Todos distribuidos en matriz 5x5"
+    echo "   • Celda central contiene un número"
+    echo ""
+    echo "   📊 CASO 2 - CON ESPACIO LIBRE:"
+    echo "   • 24 números detectados"
+    echo "   • Distribuidos en 24 casillas (excluyendo centro)"
+    echo "   • Celda central marcada como 'FREE'"
+    echo ""
+    echo "7. 📊 VERIFICACIONES FINALES:"
+    echo ""
+    echo "   ✅ FUNCIONAMIENTO CORRECTO:"
+    echo "   - Checkbox funciona correctamente"
+    echo "   - Celda central se marca como FREE"
+    echo "   - Números se distribuyen correctamente"
+    echo "   - Cartón creado con configuración de espacio libre"
+    echo "   - Logs detallados del proceso"
+    echo ""
+    echo "   ✅ FLUJO COMPLETO:"
+    echo "   1. Subir imagen → 2. Procesar → 3. Marcar espacio libre → 4. Revisar → 5. Crear"
+    echo ""
+    echo "🛑 Para detener: cd docker && docker-compose down"
+    echo ""
+    echo "💡 CONSEJO: Prueba con y sin espacio libre para ver la diferencia en la distribución"
+else
+    echo "❌ La aplicación no está respondiendo"
+    echo "📊 Verificando logs..."
+    cd docker && docker-compose logs --tail=20
+fi 
